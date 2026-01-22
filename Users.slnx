@@ -2,5 +2,5 @@
   <Folder Name="/Solution Items/">
     <File Path=".gitignore" />
   </Folder>
-  <Project Path="Users.csproj" />
+  <Project Path="Users.csproj" Id="2d835501-321c-4ac6-a010-8d6ce5edb21e" />
 </Solution>

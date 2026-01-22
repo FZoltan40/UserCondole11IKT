@@ -1,6 +1,7 @@
 ﻿using MySql.Data.MySqlClient;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.Design;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -17,29 +18,138 @@ namespace Users
         {
             Conn.Open();
 
-            string sql = "INSERT INTO `datas`(`Name`, `Email`, `Password`) VALUES (@name,@email,@password)";
+            string sql = "INSERT INTO `datas`(`Name`, `Email`, `Password`,`RegTime`) VALUES (@name,@email,@password,@regtime)";
 
             MySqlCommand cmd = new MySqlCommand(sql,Conn);
 
             cmd.Parameters.AddWithValue("@name", name);
             cmd.Parameters.AddWithValue("@email", email);
             cmd.Parameters.AddWithValue ("@password", password);
+            cmd.Parameters.AddWithValue("@regtime", DateTime.Now);
 
             cmd.ExecuteNonQuery();
 
             Conn.Close();
 
         }
+
+        public static void ReadData()
+        {
+            Conn.Open();
+
+            string sql = "SELECT * FROM datas";
+
+            MySqlCommand cmd = new MySqlCommand(sql, Conn);
+
+            MySqlDataReader dr = cmd.ExecuteReader();
+
+           
+            while (dr.Read()) 
+            {
+                Console.WriteLine($"" +
+                    $"{dr.GetInt32(0)} " +
+                    $"{dr.GetString(1)} " +
+                    $"{dr.GetString(2)} " +
+                    $"{dr.GetString(3)} " +
+                    $"{dr.GetDateTime(5)}");
+            }
+            
+            Conn.Close();
+        }
+
+        public static void DeleteUser(int id)
+        {
+            Conn.Open();
+
+            string sql = "DELETE FROM datas WHERE Id = @id";
+
+            MySqlCommand cmd = new MySqlCommand(sql, Conn);
+
+            cmd.Parameters.AddWithValue("@id",id);
+
+            cmd.ExecuteNonQuery();
+
+            Conn.Close();
+        }
+
+        public static void UpdateUser(int id, string name, string email, string password)
+        {
+            Conn.Open();
+
+            string sql = "UPDATE `datas` SET `Name`= @name,`Email`=@email,`Password`= @pass  WHERE `Id`= @id";
+
+            MySqlCommand cmd = new MySqlCommand (sql, Conn);
+
+            cmd.Parameters.AddWithValue("@name", name);
+            cmd.Parameters.AddWithValue("@email", email);
+            cmd.Parameters.AddWithValue("@pass", password);
+            cmd.Parameters.AddWithValue("@id", id);
+
+            cmd.ExecuteNonQuery();
+
+            Conn.Close();
+        }
         static void Main(string[] args)
         {
-            Console.Write("Kérem a nevet:");
-            string name = Console.ReadLine();
-            Console.Write("Kérem a email:");
-            string email = Console.ReadLine();
-            Console.Write("Kérem a jelszót:");
-            string password = Console.ReadLine();
+            Console.WriteLine("Válasz menüpontot");
+            Console.WriteLine("1. Lekérdezés");
+            Console.WriteLine("2. Beszúrás");
+            Console.WriteLine("3. Módosítás");
+            Console.WriteLine("4. Törlés");
+            byte menu;
 
-            InsertData(name, email, password);
+            do
+            {
+                menu = byte.Parse(Console.ReadLine());
+  
+            } while (menu < 1 || menu > 4);
+
+
+            switch (menu) 
+            {
+                case 1: 
+                    {
+                        ReadData();
+                        break;
+                    }
+                case 2: 
+                    {
+                        Console.Write("Kérem a nevet:");
+                        string name = Console.ReadLine();
+                        Console.Write("Kérem a email:");
+                        string email = Console.ReadLine();
+                        Console.Write("Kérem a jelszót:");
+                        string password = Console.ReadLine();
+
+                        InsertData(name, email, password);
+                        break;
+                    }
+                case 3:
+                    {
+                        Console.Write("Kérem az azonosítót:");
+                        int id = int.Parse(Console.ReadLine());
+
+                        Console.Write("Kérem a nevet:");
+                        string name = Console.ReadLine();
+                        Console.Write("Kérem a email:");
+                        string email = Console.ReadLine();
+                        Console.Write("Kérem a jelszót:");
+                        string password = Console.ReadLine();
+
+                        UpdateUser(id, name, email, password);
+                        break;
+                    }
+
+                case 4: 
+                    {
+                        Console.Write("Kérem a törlendő user Id-jét:");
+                        int id = int.Parse(Console.ReadLine());
+                        DeleteUser(id);
+                        break;
+                    }
+            }
+
+           
 
         }
     }
